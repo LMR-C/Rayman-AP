@@ -1,0 +1,108 @@
+# CI du world Rayman (à placer dans .github/workflows/ci.yml du dépôt Rayman-AP).
+# Le world importe le cœur d'Archipelago (BaseClasses, worlds, Fill, test.bases...) :
+# les jobs tests et mypy clonent donc Archipelago et posent ce dépôt dans worlds/rayman,
+# comme en local (docs/dev/env_setup.md).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+# Un nouveau push annule le run en cours sur la même branche / PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AP_VERSION: "0.6.7"       # tag d'Archipelago visé (minimum_ap_version de archipelago.json)
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  ruff:
+    name: Ruff (lint + format)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # ruff.toml du dépôt est autonome : pas besoin d'Archipelago ici
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Installer ruff
+        run: pip install ruff
+      - name: ruff check
+        run: ruff check --output-format=github .
+      - name: ruff format --check
+        run: ruff format --check --diff .
+
+  tests:
+    name: Tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      # Archipelago d'abord (ce checkout vide le dossier de travail), puis le world dedans
+      - name: Checkout Archipelago ${{ env.AP_VERSION }}
+        uses: actions/checkout@v6
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: ${{ env.AP_VERSION }}
+      - name: Checkout du world dans worlds/rayman
+        uses: actions/checkout@v6
+        with:
+          path: worlds/rayman
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances d'Archipelago
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-requirements.txt
+          python ModuleUpdate.py --yes --force
+          python Launcher.py --update_settings  # crée host.yaml, attendu par les tests d'AP
+      - name: pytest
+        run: python -m pytest -q worlds/rayman/test
+
+  mypy:
+    name: Mypy (strict sur le code, normal sur les tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Archipelago ${{ env.AP_VERSION }}
+        uses: actions/checkout@v6
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: ${{ env.AP_VERSION }}
+      - name: Checkout du world dans worlds/rayman
+        uses: actions/checkout@v6
+        with:
+          path: worlds/rayman
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances d'Archipelago et mypy
+        run: |
+          python -m pip install --upgrade pip
+          python ModuleUpdate.py --yes --force
+          pip install mypy
+      # Le mypy.ini d'AP fait remonter des erreurs de son stub typings/kivy/clock.pyi,
+      # qui ne nous concernent pas : on les ignore dans une config propre à la CI.
+      - name: Config mypy CI
+        run: |
+          cat > mypy-ci.ini <<'INI'
+          [mypy]
+          mypy_path = typings
+
+          [mypy-kivy.*]
+          ignore_errors = True
+          INI
+      - name: mypy --strict (code du world, hors tests)
+        run: python -m mypy --config-file mypy-ci.ini --strict --follow-imports=silent worlds/rayman --exclude worlds/rayman/test
+      - name: mypy (tests, non strict)
+        if: ${{ !cancelled() }}   # lancé même si le strict échoue, pour voir les deux résultats
+        run: python -m mypy --config-file mypy-ci.ini --follow-imports=silent worlds/rayman/test
