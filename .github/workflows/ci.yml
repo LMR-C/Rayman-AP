@@ -27,17 +27,27 @@ jobs:
     name: Ruff (lint + format)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      # ruff.toml du dépôt est autonome : pas besoin d'Archipelago ici
+      # ruff doit voir le world dans worlds/rayman d'un clone d'Archipelago : sinon le dossier
+      # s'appelle "Rayman-AP" (N999) et ruff ne sait pas que worlds/BaseClasses sont du code local (I001).
+      - name: Checkout Archipelago ${{ env.AP_VERSION }}
+        uses: actions/checkout@v6
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: ${{ env.AP_VERSION }}
+      - name: Checkout du world dans worlds/rayman
+        uses: actions/checkout@v6
+        with:
+          path: worlds/rayman
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Installer ruff
         run: pip install ruff
       - name: ruff check
-        run: ruff check --output-format=github .
+        run: ruff check --output-format=github worlds/rayman
       - name: ruff format --check
-        run: ruff format --check --diff .
+        if: ${{ !cancelled() }}
+        run: ruff format --check --diff worlds/rayman
 
   tests:
     name: Tests (pytest)
@@ -63,6 +73,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ci-requirements.txt
           python ModuleUpdate.py --yes --force
+          # Quirk d'AP 0.6.7 (cf. env_setup.md) : une dépendance remonte typing_extensions au-dessus
+          # de la version figée par AP, et Launcher.py demande alors une confirmation (EOFError en CI).
+          pip install -r requirements.txt
           python Launcher.py --update_settings  # crée host.yaml, attendu par les tests d'AP
       - name: pytest
         run: python -m pytest -q worlds/rayman/test
@@ -89,6 +102,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python ModuleUpdate.py --yes --force
+          pip install -r requirements.txt  # même quirk 0.6.7 que dans le job tests
           pip install mypy
       # Le mypy.ini d'AP fait remonter des erreurs de son stub typings/kivy/clock.pyi,
       # qui ne nous concernent pas : on les ignore dans une config propre à la CI.
