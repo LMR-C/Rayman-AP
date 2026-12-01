@@ -142,3 +142,11 @@ All addresses here stands for the US version.
 | 14 | Third Save | 0x1C34EC |
 | 15 | Fourth Save | 0x1C3500 |
 | 16 | Fith Save | 0x1C3514 |
+
+### Adresses used by Client 
+
+Free adress range : ``0x1F9C52``  -> ``0x1F9D61` : 271 free bytes :
+|Address | Size | Description |
+|:---|:---:|:---:|
+| 0x1F9B22 | Byte | Boolean for Deathlink (ram_map) |
+| 0x1F9C52 | Half-Word | item counter for sync with server (ram_map) |
