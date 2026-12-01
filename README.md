@@ -1,6 +1,6 @@
-# Rayman Archipelago
 
-[![Téléchargements](https://img.shields.io/github/downloads/LMR-C/Rayman-AP/total?label=t%C3%A9l%C3%A9chargements)](https://github.com/OWNER/REPO/releases)
+
+[![Téléchargements](https://img.shields.io/github/downloads/LMR-C/Rayman-AP/total?label=t%C3%A9l%C3%A9chargements)](https://github.com/LMR-C/Rayman-AP/releases)
 [![Release](https://img.shields.io/github/v/release/LMR-C/Rayman-AP)](https://github.com/LMR-C/Rayman-AP/releases/latest)
 ![Visites](https://komarev.com/ghpvc/?username=LMR-C-Rayman-AP&label=visites&color=blue)
 ![Dernier commit](https://img.shields.io/github/last-commit/LMR-C/Rayman-AP)
@@ -8,6 +8,7 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](https://mypy-lang.org/)
 
+# Rayman Archipelago
 This Archipelago world is still under development, so you may encounter bugs or
 unfinished features.
 
