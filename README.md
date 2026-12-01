@@ -1,7 +1,7 @@
 # Rayman Archipelago
 
 [![Téléchargements](https://img.shields.io/github/downloads/LMR-C/Rayman-AP/total?label=t%C3%A9l%C3%A9chargements)](https://github.com/OWNER/REPO/releases)
-[![Release](https://img.shields.io/github/v/release/LMR-C/Rayman-AP)](https://github.com/OWNER/REPO/releases/latest)
+[![Release](https://img.shields.io/github/v/release/LMR-C/Rayman-AP)](https://github.com/LMR-C/Rayman-AP/releases/latest)
 ![Visites](https://komarev.com/ghpvc/?username=LMR-C-Rayman-AP&label=visites&color=blue)
 ![Dernier commit](https://img.shields.io/github/last-commit/LMR-C/Rayman-AP)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
