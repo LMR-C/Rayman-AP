@@ -145,7 +145,7 @@ All addresses here stands for the US version.
 
 ### Adresses used by Client 
 
-Free adress range : ``0x1F9C52``  -> ``0x1F9D61` : 271 free bytes :
+Free adress range : ``0x1F9C52``  -> ``0x1F9D61``  : 271 free bytes :
 |Address | Size | Description |
 |:---|:---:|:---:|
 | 0x1F9B22 | Byte | Boolean for Deathlink (ram_map) |
