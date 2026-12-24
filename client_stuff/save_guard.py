@@ -7,7 +7,7 @@ SAVE_HASH_SIZE = 8
 
 
 def compute_save_hash(seed_name: str, team: int, slot: int) -> bytes:
-    """Empreinte de 8 octets qui identifie un slot d'une partie multiworld."""
+    """8-byte fingerprint identifying a slot in a multiworld game."""
     key = f"{seed_name}|{team}|{slot}".encode()
     return hashlib.blake2b(key, digest_size=SAVE_HASH_SIZE).digest()
 
@@ -18,9 +18,9 @@ def is_expected_save(seed_name: str, team: int, slot: int, save_value: bytes | b
     return save_marker == SAVE_MARKER and save_hash == compute_save_hash(seed_name, team, slot)
 
 
-SAVE_VALUE_SIZE = len(SAVE_MARKER) + SAVE_HASH_SIZE  # 12 octets lus à ADDR_SAVE_MARKER
+SAVE_VALUE_SIZE = len(SAVE_MARKER) + SAVE_HASH_SIZE  # 12 bytes readed at ADDR_SAVE_MARKER
 
 
 def is_blank_save(save_value: bytes | bytearray) -> bool:
-    """Zone jamais écrite (nouvelle partie) : que des 00 ou que des FF."""
+    """Unwritten area (new game): contains only 00s or only FFs."""
     return all(byte == 0x00 for byte in save_value) or all(byte == 0xFF for byte in save_value)
