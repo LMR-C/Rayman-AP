@@ -7,14 +7,30 @@ from ..utils import Effect
 from .effect_strategy import STRATEGIES, rule_for
 from .ram_map import ITEM_COUNTER_ADDRESS, ITEM_COUNTER_SIZE, RESTORED_ITEM_IDS
 from .ram_operation import DeltaOperation, MaskOperation, RamOperation, SetOperation
+from ..data.address import ADDRESS
+from ..data.offset import OFFSET
 
 logger = logging.getLogger("OperationBuilder")
 
-MEDALLION_CAGES: dict[int, range] = {  # cage counter of the level medallion (+1 per cage) -> ids of the level cages
-    0x1C3365: range(1001, 1007),  # Pink Plant Woods
-    0x1C3379: range(1007, 1013),  # Anguish Lagoon
-    0x1C338D: range(1013, 1019),  # The Swamps of Forgetfulness
-    0x1C33A1: range(1019, 1025),  # Moskito's Nest
+MEDALLION_CAGES: dict[int, range] = {
+    # cage counter of the level medallion (+1 per cage) -> ids of the level cages
+    ADDRESS["wmi_ppw"] + OFFSET["wmi_nb_cage"]: range(1001, 1006),
+    ADDRESS["wmi_al"] + OFFSET["wmi_nb_cage"]: range(1007, 1012),
+    ADDRESS["wmi_sf"] + OFFSET["wmi_nb_cage"]: range(1013, 1018),
+    ADDRESS["wmi_mn"] + OFFSET["wmi_nb_cage"]: range(1019, 1024),
+    ADDRESS["wmi_bhills"] + OFFSET["wmi_nb_cage"]: range(1025, 1030),
+    ADDRESS["wmi_ap"] + OFFSET["wmi_nb_cage"]: range(1031, 1036),
+    ADDRESS["wmi_bheights"] + OFFSET["wmi_nb_cage"]: range(1037, 1042),
+    ADDRESS["wmi_sh"] + OFFSET["wmi_nb_cage"]: range(1043, 1048),
+    ADDRESS["wmi_tg"] + OFFSET["wmi_nb_cage"]: range(1049, 1054),
+    ADDRESS["wmi_thr"] + OFFSET["wmi_nb_cage"]: range(1055, 1060),
+    ADDRESS["wmi_sp"] + OFFSET["wmi_nb_cage"]: range(1061, 1066),
+    ADDRESS["wmi_ep"] + OFFSET["wmi_nb_cage"]: range(1067, 1072),
+    ADDRESS["wmi_pp"] + OFFSET["wmi_nb_cage"]: range(1073, 1078),
+    ADDRESS["wmi_smc"] + OFFSET["wmi_nb_cage"]: range(1079, 1084),
+    ADDRESS["wmi_cp"] + OFFSET["wmi_nb_cage"]: range(1085, 1090),
+    ADDRESS["wmi_eaj"] + OFFSET["wmi_nb_cage"]: range(1091, 1096),
+    ADDRESS["wmi_mss"] + OFFSET["wmi_nb_cage"]: range(1097, 1102),
 }
 
 
