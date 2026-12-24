@@ -11,7 +11,7 @@ from ..client_stuff.ram_operation import DeltaOperation, MaskOperation, SetOpera
 from ..items import ITEM_NAME_TO_ID
 from ..locations import LOCATION_NAME_TO_ID
 
-LIFE = ITEM_NAME_TO_ID["Life Status"]
+LIFE = ITEM_NAME_TO_ID["Life Statue"]
 TINGS = ITEM_NAME_TO_ID["5 tings"]
 CAGE = ITEM_NAME_TO_ID["Cage"]
 FIST = ITEM_NAME_TO_ID["Telescopic Fist"]
