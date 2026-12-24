@@ -7,6 +7,14 @@ from worlds._bizhawk.client import BizHawkClient
 
 from .client_stuff.operation_builder import build_ram_operations
 from .client_stuff.ram_map import IN_GAME, STATE_READS
+from .client_stuff.save_guard import (
+    ADDR_SAVE_MARKER,
+    SAVE_MARKER,
+    SAVE_VALUE_SIZE,
+    compute_save_hash,
+    is_blank_save,
+    is_expected_save,
+)
 from .client_stuff.tick_management import TickContext, TickTracker
 from .client_stuff.tick_stats import TickStats
 from .locations import LOCATION_ID_TABLE
@@ -31,6 +39,7 @@ class RaymanClient(BizHawkClient):
         self.tick_stats = TickStats()
         self.deathlink_pending = False
         self.was_dead = False  # Rayman was dead at the previous tick: one DeathLink per death
+        self.save_mismatch_warned = False  # one warning per wrong save loaded, not one per tick
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         hash_check = "BF460FE0"  # hash received with BizHawk
@@ -66,6 +75,28 @@ class RaymanClient(BizHawkClient):
             if args["data"]["source"] != ctx.player_names[ctx.slot]:
                 self.on_deathlink(ctx, args["data"])
 
+    async def check_save(self, ctx: "BizHawkClientContext", save_value: bytes) -> bool:
+        """True if the loaded save belongs to this seed and slot. Marks a new game's save, blocks any other save."""
+        assert ctx.server_seed_name is not None and ctx.team is not None and ctx.slot is not None, "set by RoomInfo"
+        if is_expected_save(ctx.server_seed_name, ctx.team, ctx.slot, save_value):
+            self.save_mismatch_warned = False
+            return True
+        if is_blank_save(save_value):
+            # New game: the save becomes this slot's, checked again at the next tick
+            marked_save = SAVE_MARKER + compute_save_hash(ctx.server_seed_name, ctx.team, ctx.slot)
+            await bizhawk.guarded_write(
+                ctx.bizhawk_ctx,
+                [(ADDR_SAVE_MARKER, marked_save, "MainRAM")],
+                [(ADDR_SAVE_MARKER, save_value, "MainRAM")],
+            )
+            return False
+        if not self.save_mismatch_warned:
+            logger.warning(
+                "This save belongs to another seed or slot: the client is paused until the right save is loaded"
+            )
+            self.save_mismatch_warned = True
+        return False
+
     async def game_watcher(self, ctx: "BizHawkClientContext") -> None:
         if ctx.server is None or ctx.slot is None:
             return
@@ -91,8 +122,8 @@ class RaymanClient(BizHawkClient):
                 for loc_id in id_list
             ]
 
-            # Merging for one read_list
-            read_list = state_read_list + loc_read_list
+            # Merging for one read_list: states, save marker + hash, locations
+            read_list = [*state_read_list, (ADDR_SAVE_MARKER, SAVE_VALUE_SIZE, "MainRAM"), *loc_read_list]
 
             tick_durations: dict[str, float] = {}
             start = time.perf_counter()
@@ -106,6 +137,11 @@ class RaymanClient(BizHawkClient):
             if state["menu_state"] != IN_GAME:
                 return
 
+            # Nothing is read from or written to a save of another seed or slot
+            if not await self.check_save(ctx, reads_from_game[len(STATE_READS)]):
+                return
+            locations_from_game = reads_from_game[len(STATE_READS) + 1 :]
+
             # One DeathLink per death, never for a death that came from DeathLink
             is_dead = state["rayman_mode"] == 3 or state["is_rayman_drowning"] == 1
             if is_dead and not self.was_dead and state["is_death_link_applied"] == 0 and "DeathLink" in ctx.tags:
@@ -114,7 +150,7 @@ class RaymanClient(BizHawkClient):
 
             loc_bits = {
                 loc_id: bool(int.from_bytes(data, "little") & LOCATION_ID_TABLE[loc_id].mask)
-                for loc_id, data in zip(id_list, reads_from_game[len(STATE_READS) :], strict=True)
+                for loc_id, data in zip(id_list, locations_from_game, strict=True)
             }
 
             await self.check_victory(ctx, loc_bits)
@@ -134,7 +170,6 @@ class RaymanClient(BizHawkClient):
             plan = self.tick_tracker.plan(tick_ctx)
 
             # if adress & mask =1 : adding loc_id in set
-            locations_from_game = reads_from_game[len(STATE_READS) :]
             ids_to_check = {
                 loc_id
                 for loc_id, data in zip(id_list, locations_from_game, strict=True)
