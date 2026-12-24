@@ -66,7 +66,7 @@ class TestRuleObjects(RaymanTestBase):
         level_rules = {
             "Pink Plant Woods finished event item": rules.can_access_anguish_lagoon,
             "Anguish Lagoon finished event item": rules.can_access_swamps_of_forgetfulness,
-            "The Swamps of Forgetfulness finished event item": rules.can_acess_moskito_nest,
+            "The Swamps of Forgetfulness finished event item": rules.can_access_moskito_nest,
         }
         for event_name, rule in level_rules.items():
             with self.subTest(event=event_name):

@@ -79,7 +79,7 @@ Client logs: `~/dev/Archipelago/logs/BizHawkClient_<date>.txt`.
 Dev tools only: install them in the venv, never in `worlds/rayman/requirements.txt` (Archipelago installs it on players' machines).
 
 ```bash
-pip install ruff mypy
+pip install ruff mypy pytest
 ```
 
 From `~/dev/Archipelago` with the venv active, before each commit:

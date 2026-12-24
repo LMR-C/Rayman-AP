@@ -325,7 +325,7 @@ worldmap_to_pp_s1 :
 - options.open_world_disabled : can_access_pencil_pentathlon
 - options.open_world_enabled : none
 
-worldmap_to_spc_s1 :
+worldmap_to_smc_s1 :
 - options.open_world_disabled : can_access_space_mama_crater
 - options.open_world_enabled : none
 
@@ -487,14 +487,14 @@ Pencil Pentathlon :
     - options.difficulty_hard : has_hang and has_helicopter
 
 Space Mama's Crater :
-- spc_s1_to_spc_s2 : has_fist and has_hang and has_grappling_fist and has_helicopter
-- spc_s2_to_spc_s3 :
+- smc_s1_to_smc_s2 : has_fist and has_hang and has_grappling_fist and has_helicopter
+- smc_s2_to_smc_s3 :
     - options.difficulty_normal : has_fist and has_hang and has_grappling_fist
     - options.difficulty_hard : has_fist and has_grappling_fist
-- spc_s3_to_spc_s4 :
+- smc_s3_to_smc_s4 :
     - options.difficulty_normal : has_fist and has_hang and has_helicopter
     - options.difficulty_hard : has_fist and has_hang
-- spc_s4_to_worldmap :
+- smc_s4_to_worldmap :
     - options.difficulty_normal : has_fist and has_run
     - options.difficulty_hard : has_fist
 
