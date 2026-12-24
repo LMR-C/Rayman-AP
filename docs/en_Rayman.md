@@ -47,8 +47,8 @@ The following items can be found as rewards:
 - **Double Power:** Restores 2 HP to Rayman
 - **Big Power:** Fully restores Rayman's health and increases his maximum health to 5 HP.
 This effect is lost if Rayman loses a life.
-- **Life:** Adds 1 life to Rayman's life counter
-- **5 Tings:** Adds 5 Tings to Rayman's Ting counter
+- **Life:** Give 1 life to Rayman
+- **5 Tings:** Give 5 tings to Rayman
 
 ### Traps
 
@@ -106,5 +106,22 @@ When you start a new session:
 2. Launch the Archipelago client and reconnect to the server, following the same steps as during your first session.
 3. Once connected, you can resume playing!
 
-**WARNING:** Do not load a save file that was created while playing with a different seed. Doing so may cause issues with the Archipelago client.
-An issue has already been opened to address this limitation in a future version.
+**WARNING:** Do not load a save file that was created while playing with a different seed. The client will detect it and
+do nothing until you load the correct save file for the seed your tring to play.
+
+## What to Do If I Am SoftLock
+
+Every generated seed is guaranteed to be completable from start to finish. However, certain situations may temporarily prevent you from progressing, potentially leading to a softlock.
+
+For example:
+
+- The Helicopter power can be placed anywhere within the first three worlds, so you might not have it when reaching Mr. Stone's Peaks.
+- When you reach Betilla's area in Mr. Stone's Peaks, you need both the Helicopter and the Run powers to proceed.
+- The Run power is automatically granted to you, even if you haven't found its corresponding item yet.
+- However, without the Helicopter, you won't be able to cross the gap.
+
+To prevent situations like this, we've added a **Back Sign** that allows you to return to the World Map at any time.
+
+This gives you the opportunity to explore other worlds, find the items you're missing, and come back once you're ready to progress.orld and find your required items.
+
+**Note:** In this particular situation, you don't actually need to return to Betilla's screen. Once you've collected the check from her, the screen won't appear again, as the location has already been checked.
