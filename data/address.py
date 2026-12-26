@@ -32,6 +32,7 @@ ADDRESS = {
     "wmi_third_save": 0x1C34EC,
     "wmi_fourth_save": 0x1C3500,
     "wmi_fifth_save": 0x1C3514,
+    "wmi_sixth_save": 0x1C3528,
     # Key item data
     "ppw_s1_l1": 0x1F9AC8,
     "ppw_s2_l1": 0x1F9AE9,
