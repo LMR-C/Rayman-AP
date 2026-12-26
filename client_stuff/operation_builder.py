@@ -1,20 +1,41 @@
 import logging
 from collections.abc import Collection, Iterable, Mapping
 
+from ..data.address import ADDRESS
+from ..data.data import DATA
+from ..data.item_id import ITEM_ID
+from ..data.location_id import LOCATION_ID
+from ..data.offset import OFFSET
+from ..data.sizes import SIZES
 from ..items import ITEM_ID_TABLE, ItemData
 from ..locations import LOCATION_ID_TABLE
 from ..utils import Effect
 from .effect_strategy import STRATEGIES, rule_for
-from .ram_map import ITEM_COUNTER_ADDRESS, ITEM_COUNTER_SIZE, RESTORED_ITEM_IDS
 from .ram_operation import DeltaOperation, MaskOperation, RamOperation, SetOperation
 
 logger = logging.getLogger("OperationBuilder")
 
-MEDALLION_CAGES: dict[int, range] = {  # cage counter of the level medallion (+1 per cage) -> ids of the level cages
-    0x1C3365: range(1001, 1007),  # Pink Plant Woods
-    0x1C3379: range(1007, 1013),  # Anguish Lagoon
-    0x1C338D: range(1013, 1019),  # The Swamps of Forgetfulness
-    0x1C33A1: range(1019, 1025),  # Moskito's Nest
+RESTORED_ITEM_IDS = frozenset({ITEM_ID["cage"]})
+
+MEDALLION_CAGES: dict[int, range] = {
+    # cage counter of the level medallion (+1 per cage) -> ids of the level cages
+    ADDRESS["wmi_ppw"] + OFFSET["wmi_nb_cage"]: range(1001, 1006),
+    ADDRESS["wmi_al"] + OFFSET["wmi_nb_cage"]: range(1007, 1012),
+    ADDRESS["wmi_sf"] + OFFSET["wmi_nb_cage"]: range(1013, 1018),
+    ADDRESS["wmi_mn"] + OFFSET["wmi_nb_cage"]: range(1019, 1024),
+    ADDRESS["wmi_bhills"] + OFFSET["wmi_nb_cage"]: range(1025, 1030),
+    ADDRESS["wmi_ap"] + OFFSET["wmi_nb_cage"]: range(1031, 1036),
+    ADDRESS["wmi_bheights"] + OFFSET["wmi_nb_cage"]: range(1037, 1042),
+    ADDRESS["wmi_sh"] + OFFSET["wmi_nb_cage"]: range(1043, 1048),
+    ADDRESS["wmi_tg"] + OFFSET["wmi_nb_cage"]: range(1049, 1054),
+    ADDRESS["wmi_thr"] + OFFSET["wmi_nb_cage"]: range(1055, 1060),
+    ADDRESS["wmi_sp"] + OFFSET["wmi_nb_cage"]: range(1061, 1066),
+    ADDRESS["wmi_ep"] + OFFSET["wmi_nb_cage"]: range(1067, 1072),
+    ADDRESS["wmi_pp"] + OFFSET["wmi_nb_cage"]: range(1073, 1078),
+    ADDRESS["wmi_smc"] + OFFSET["wmi_nb_cage"]: range(1079, 1084),
+    ADDRESS["wmi_cp"] + OFFSET["wmi_nb_cage"]: range(1085, 1090),
+    ADDRESS["wmi_eaj"] + OFFSET["wmi_nb_cage"]: range(1091, 1096),
+    ADDRESS["wmi_mss"] + OFFSET["wmi_nb_cage"]: range(1097, 1102),
 }
 
 
@@ -69,7 +90,9 @@ def _add_item_operations(
 def _add_counter_operation(ops: dict[int, RamOperation], items_received: list[int], counter_state: int) -> None:
     """Write the number of applied items to the game's RAM, in the same write as the items. Never goes backwards."""
     if len(items_received) > counter_state:
-        _merge_into(ops, [(ITEM_COUNTER_ADDRESS, SetOperation(size=ITEM_COUNTER_SIZE, value=len(items_received)))])
+        _merge_into(
+            ops, [(ADDRESS["item_counter"], SetOperation(size=SIZES["item_counter"], value=len(items_received)))]
+        )
 
 
 def _add_location_reverse_operations(ops: dict[int, RamOperation], to_reverse: set[int]) -> None:
@@ -119,12 +142,19 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
             continue  # Betilla: the flag IS the power bit, setting it would give the power
 
         # Unlock levels medalion
-        if loc_id == 7001:  # Fist Save
-            _merge_into(ops, [(0x1C34CC, SetOperation(1, 3))])
-        if loc_id == 7002:  # Bongo Hills
+        if loc_id == LOCATION_ID["ppw_f"]:
             _merge_into(
                 ops,
-                [(0x1C33B4, SetOperation(1, 3)), (0x1C33AC, SetOperation(2, 0xB4)), (0x1C33AE, SetOperation(2, 0xD7))],
+                [(ADDRESS["wmi_first_save"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))],
+            )
+        if loc_id == LOCATION_ID["al_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_x_pos"], SetOperation(2, DATA["wmi_bhills_x_pos"])),
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_y_pos"], SetOperation(2, DATA["wmi_bhills_y_pos"])),
+                ],
             )
 
         _merge_into(ops, [(loc.address, MaskOperation(size=loc.size.value, set_mask=loc.mask))])
