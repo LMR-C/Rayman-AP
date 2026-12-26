@@ -31,10 +31,11 @@ class RaymanWeb(WebWorld):
     location_descriptions = {
         "Boss": "Defeating any boss will grant you an item",
         "Betilla's gift": "In every screen where Betilla appears, she will give you an item",
-        "Level completion": "Finishing a level will give you an item. Except for Moskito's Nest, Mr.Sax's Hullaballo and Mr.Skops' Stalactites",
+        "Level completion": """Finishing a level will give you an item. Except for Moskito's Nest,
+        Mr.Sax's Hullaballo and Mr.Skops' Stalactites""",
         "Cage": "Breaking a cage will give you an item",
         "Life Statue": "Pick up a life statue grant you an item",
-        "Magician challenge": "Finishing a magician challenge will give you an item"
+        "Magician challenge": "Finishing a magician challenge will give you an item",
     }
 
     item_description = {
@@ -44,15 +45,19 @@ class RaymanWeb(WebWorld):
         NAMES["helicopter"]: "Allows Rayman to glide with his hair across large gaps",
         NAMES["run"]: "Allows Rayman to run",
         NAMES["magic_seed"]: "Allows Tarayzan to give the magic seed to Rayman in the The Swamps of Forgetfulness",
-        NAMES["super_helicopter_potion"]: "Allows the guitarist to give to Rayman the super helicopter potion in Mr.Stone's Peaks",
+        NAMES["super_helicopter_potion"]: """Allows the guitarist to give to Rayman the super helicopter potion in
+        Mr.Stone's Peaks""",
         NAMES["firefly"]: "Allows Joe to give to Rayman the firefly in Eat At Joe's",
-        NAMES["cage"]: "Adds a cage to the cage counter, allows Rayman to access Mr.Dark's Dare once enough cages have been broken",
+        NAMES["cage"]: """Adds a cage to the cage counter, allows Rayman to access Mr.Dark's Dare once
+        enough cages have been broken""",
         NAMES["simple_power"]: "Give 1 HP to Rayman",
         NAMES["double_power"]: "Give 2 HP to Rayman",
-        NAMES["big_power"]: "Restore Rayman's health completely and increase his health bar to 5 points. If Rayman loses a life, the effect is cancelled",
+        NAMES["big_power"]: """Restore Rayman's health completely and increase his health bar to 5 points.
+        If Rayman loses a life, the effect is cancelled""",
         NAMES["life_statue"]: "Give 1 life to Rayman",
         NAMES["5_tings"]: "Give 5 tings to Rayman",
-        NAMES["reversed_controls"]: "The player's controls will be reversed similar to the start of Mr.Dark's Dare 3 for 60 seconds",
+        NAMES["reversed_controls"]: """The player's controls will be reversed similar to the start of Mr.Dark's Dare 3
+        for 60 seconds""",
         NAMES["forced_run"]: "Rayman will be force to run for 5 seconds",
     }
 

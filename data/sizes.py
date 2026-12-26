@@ -1,3 +1,1 @@
-SIZES = {
-    "item_counter": 2
-}
+SIZES = {"item_counter": 2}

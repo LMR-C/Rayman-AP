@@ -147,5 +147,5 @@ ADDRESS = {
     "dd_s3_l1": 0x1FA4B5,
     "dd_s3_l2": 0x1FA4B7,
     # Client addresses
-    "item_counter": 0x1F9C52
+    "item_counter": 0x1F9C52,
 }

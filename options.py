@@ -101,7 +101,7 @@ class ReversedControlsWeight(Choice):
     option_low = 1
     option_medium = 1.5
     option_high = 1.75
-    default = 1.5
+    default = 1
 
 
 class ForcedRunWeight(Choice):
@@ -115,7 +115,7 @@ class ForcedRunWeight(Choice):
     option_low = 1
     option_medium = 1.5
     option_high = 1.75
-    default = 1.5
+    default = 1
 
 
 class MagicSeedAsItem(Toggle):
