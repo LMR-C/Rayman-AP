@@ -1,4 +1,5 @@
 ADDRESS = {
+    # Game addresses
     "ray_evts_1": 0x1F43D0,
     "ray_evts_2": 0x1F43D1,
     "boss": 0x1F4EE8,
@@ -145,4 +146,6 @@ ADDRESS = {
     "dd_s2_l1": 0x1FA48D,
     "dd_s3_l1": 0x1FA4B5,
     "dd_s3_l2": 0x1FA4B7,
+    # Client addresses
+    "item_counter": 0x1F9C52
 }

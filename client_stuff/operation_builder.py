@@ -5,12 +5,17 @@ from ..items import ITEM_ID_TABLE, ItemData
 from ..locations import LOCATION_ID_TABLE
 from ..utils import Effect
 from .effect_strategy import STRATEGIES, rule_for
-from .ram_map import ITEM_COUNTER_ADDRESS, ITEM_COUNTER_SIZE, RESTORED_ITEM_IDS
 from .ram_operation import DeltaOperation, MaskOperation, RamOperation, SetOperation
 from ..data.address import ADDRESS
+from ..data.sizes import SIZES
 from ..data.offset import OFFSET
+from ..data.data import DATA
+from ..data.item_id import ITEM_ID
+from ..data.location_id import LOCATION_ID
 
 logger = logging.getLogger("OperationBuilder")
+
+RESTORED_ITEM_IDS = frozenset({ITEM_ID["cage"]})
 
 MEDALLION_CAGES: dict[int, range] = {
     # cage counter of the level medallion (+1 per cage) -> ids of the level cages
@@ -85,7 +90,12 @@ def _add_item_operations(
 def _add_counter_operation(ops: dict[int, RamOperation], items_received: list[int], counter_state: int) -> None:
     """Write the number of applied items to the game's RAM, in the same write as the items. Never goes backwards."""
     if len(items_received) > counter_state:
-        _merge_into(ops, [(ITEM_COUNTER_ADDRESS, SetOperation(size=ITEM_COUNTER_SIZE, value=len(items_received)))])
+        _merge_into(
+            ops,
+            [
+                (ADDRESS["item_counter"], SetOperation(size=SIZES["item_counter"], value=len(items_received)))
+            ]
+        )
 
 
 def _add_location_reverse_operations(ops: dict[int, RamOperation], to_reverse: set[int]) -> None:
@@ -135,12 +145,21 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
             continue  # Betilla: the flag IS the power bit, setting it would give the power
 
         # Unlock levels medalion
-        if loc_id == 7001:  # Fist Save
-            _merge_into(ops, [(0x1C34CC, SetOperation(1, 3))])
-        if loc_id == 7002:  # Bongo Hills
+        if loc_id == LOCATION_ID["ppw_f"]:
             _merge_into(
                 ops,
-                [(0x1C33B4, SetOperation(1, 3)), (0x1C33AC, SetOperation(2, 0xB4)), (0x1C33AE, SetOperation(2, 0xD7))],
+                [
+                    (ADDRESS["wmi_first_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["al_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_x_pos"], SetOperation(2, DATA["wmi_bhills_x_pos"])),
+                    (ADDRESS["wmi_bhills"] + OFFSET["wmi_y_pos"], SetOperation(2, DATA["wmi_bhills_y_pos"]))
+                ],
             )
 
         _merge_into(ops, [(loc.address, MaskOperation(size=loc.size.value, set_mask=loc.mask))])
