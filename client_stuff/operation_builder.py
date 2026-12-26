@@ -19,23 +19,23 @@ RESTORED_ITEM_IDS = frozenset({ITEM_ID["cage"]})
 
 MEDALLION_CAGES: dict[int, range] = {
     # cage counter of the level medallion (+1 per cage) -> ids of the level cages
-    ADDRESS["wmi_ppw"] + OFFSET["wmi_nb_cage"]: range(1001, 1006),
-    ADDRESS["wmi_al"] + OFFSET["wmi_nb_cage"]: range(1007, 1012),
-    ADDRESS["wmi_sf"] + OFFSET["wmi_nb_cage"]: range(1013, 1018),
-    ADDRESS["wmi_mn"] + OFFSET["wmi_nb_cage"]: range(1019, 1024),
-    ADDRESS["wmi_bhills"] + OFFSET["wmi_nb_cage"]: range(1025, 1030),
-    ADDRESS["wmi_ap"] + OFFSET["wmi_nb_cage"]: range(1031, 1036),
-    ADDRESS["wmi_bheights"] + OFFSET["wmi_nb_cage"]: range(1037, 1042),
-    ADDRESS["wmi_sh"] + OFFSET["wmi_nb_cage"]: range(1043, 1048),
-    ADDRESS["wmi_tg"] + OFFSET["wmi_nb_cage"]: range(1049, 1054),
-    ADDRESS["wmi_thr"] + OFFSET["wmi_nb_cage"]: range(1055, 1060),
-    ADDRESS["wmi_sp"] + OFFSET["wmi_nb_cage"]: range(1061, 1066),
-    ADDRESS["wmi_ep"] + OFFSET["wmi_nb_cage"]: range(1067, 1072),
-    ADDRESS["wmi_pp"] + OFFSET["wmi_nb_cage"]: range(1073, 1078),
-    ADDRESS["wmi_smc"] + OFFSET["wmi_nb_cage"]: range(1079, 1084),
-    ADDRESS["wmi_cp"] + OFFSET["wmi_nb_cage"]: range(1085, 1090),
-    ADDRESS["wmi_eaj"] + OFFSET["wmi_nb_cage"]: range(1091, 1096),
-    ADDRESS["wmi_mss"] + OFFSET["wmi_nb_cage"]: range(1097, 1102),
+    ADDRESS["wmi_ppw"] + OFFSET["wmi_nb_cage"]: range(1001, 1007),
+    ADDRESS["wmi_al"] + OFFSET["wmi_nb_cage"]: range(1007, 1013),
+    ADDRESS["wmi_sf"] + OFFSET["wmi_nb_cage"]: range(1013, 1019),
+    ADDRESS["wmi_mn"] + OFFSET["wmi_nb_cage"]: range(1019, 1025),
+    ADDRESS["wmi_bhills"] + OFFSET["wmi_nb_cage"]: range(1025, 1031),
+    ADDRESS["wmi_ap"] + OFFSET["wmi_nb_cage"]: range(1031, 1037),
+    ADDRESS["wmi_bheights"] + OFFSET["wmi_nb_cage"]: range(1037, 1043),
+    ADDRESS["wmi_sh"] + OFFSET["wmi_nb_cage"]: range(1043, 1049),
+    ADDRESS["wmi_tg"] + OFFSET["wmi_nb_cage"]: range(1049, 1055),
+    ADDRESS["wmi_thr"] + OFFSET["wmi_nb_cage"]: range(1055, 1061),
+    ADDRESS["wmi_sp"] + OFFSET["wmi_nb_cage"]: range(1061, 1067),
+    ADDRESS["wmi_ep"] + OFFSET["wmi_nb_cage"]: range(1067, 1073),
+    ADDRESS["wmi_pp"] + OFFSET["wmi_nb_cage"]: range(1073, 1079),
+    ADDRESS["wmi_smc"] + OFFSET["wmi_nb_cage"]: range(1079, 1085),
+    ADDRESS["wmi_cp"] + OFFSET["wmi_nb_cage"]: range(1085, 1091),
+    ADDRESS["wmi_eaj"] + OFFSET["wmi_nb_cage"]: range(1091, 1097),
+    ADDRESS["wmi_mss"] + OFFSET["wmi_nb_cage"]: range(1097, 1103),
 }
 
 
@@ -141,20 +141,114 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
         if vanilla is not None and vanilla.effect is Effect.BIT:
             continue  # Betilla: the flag IS the power bit, setting it would give the power
 
-        # Unlock levels medalion
+        # Unlock levels medalion if level has been completed
         if loc_id == LOCATION_ID["ppw_f"]:
             _merge_into(
                 ops,
-                [(ADDRESS["wmi_first_save"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))],
+                [
+                    (ADDRESS["wmi_first_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    (ADDRESS["wmi_al"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ],
             )
         if loc_id == LOCATION_ID["al_f"]:
             _merge_into(
                 ops,
                 [
+                    (ADDRESS["wmi_sf"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
                     (ADDRESS["wmi_bhills"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
                     (ADDRESS["wmi_bhills"] + OFFSET["wmi_x_pos"], SetOperation(2, DATA["wmi_bhills_x_pos"])),
                     (ADDRESS["wmi_bhills"] + OFFSET["wmi_y_pos"], SetOperation(2, DATA["wmi_bhills_y_pos"])),
                 ],
+            )
+        if loc_id == LOCATION_ID["sf_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_mn"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                ],
+            )
+        if loc_id == LOCATION_ID["bhills_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_ap"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    (ADDRESS["wmi_second_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1,DATA["level_unlocked_flag"])),
+                ],
+            )
+        if loc_id == LOCATION_ID["ap_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_bheights"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    (ADDRESS["wmi_tg"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                ]
+            )
+        if loc_id == LOCATION_ID["bheights_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_sh"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                    (ADDRESS["wmi_third_save"]+ OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["tg_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_thr"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["thr_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_sp"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                    (ADDRESS["wmi_fourth_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["sp_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_ep"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["ep_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_pp"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["pp_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_smc"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["smc_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_cp"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                    (ADDRESS["wmi_fifth_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["cp_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_eaj"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
+            )
+        if loc_id == LOCATION_ID["eaj_f"]:
+            _merge_into(
+                ops,
+                [
+                    (ADDRESS["wmi_mss"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                    (ADDRESS["wmi_sixth_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"]))
+                ]
             )
 
         _merge_into(ops, [(loc.address, MaskOperation(size=loc.size.value, set_mask=loc.mask))])
