@@ -3,17 +3,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from .ram_map import (
-    BETILLA_GIFT_1_LOCATION_ID,
-    BETILLA_GIFT_2_LOCATION_ID,
-    BETILLA_GIFT_3_LOCATION_ID,
-    FORCED_RUN_ITEM_ID,
-    GRAPPLING_FIST_ITEM_ID,
-    HANGING_ITEM_ID,
-    REVERSED_CONTROL_ITEM_ID,
-    TELESCOPIC_FIST_ITEM_ID,
-)
 from ..data.item_id import ITEM_ID
+from ..data.location_id import LOCATION_ID
 from ..data.address import ADDRESS
 from ..data.data import DATA
 from .ram_operation import MaskOperation, RamOperation, ReplaceIfOperation, SetOperation
@@ -344,30 +335,30 @@ def any_of(*conds: Callable[[TickContext], bool]) -> Callable[[TickContext], boo
 
 # -----Powers conditions
 FIST_GIVEN_BY_BETILLA = all_of(
-    in_level(1, 3), location_checked(BETILLA_GIFT_1_LOCATION_ID), not_received(TELESCOPIC_FIST_ITEM_ID)
+    in_level(1, 3), location_checked(LOCATION_ID["bg1"]), not_received(ITEM_ID["fist"])
 )
 FIST_TO_GIVE_TO_SKIP_BETILLA = all_of(
     in_level(1, 2),
     in_rect(0xC51, 0xC63, 0x117, 0x13A),
-    not_received(TELESCOPIC_FIST_ITEM_ID),
-    location_checked(BETILLA_GIFT_1_LOCATION_ID),
+    not_received(ITEM_ID["fist"]),
+    location_checked(LOCATION_ID["bg1"]),
 )
 
 HANG_GIVEN_BY_BETILLA = all_of(
-    in_level(1, 8), location_checked(BETILLA_GIFT_2_LOCATION_ID), not_received(HANGING_ITEM_ID)
+    in_level(1, 8), location_checked(LOCATION_ID["bg2"]), not_received(ITEM_ID["hang"])
 )
 HANG_TO_GIVE_TO_SKIP_BETILLA = all_of(
     in_level(1, 7),
     in_rect(0x2500, 0x2555, 0x15, 0x75),
-    not_received(HANGING_ITEM_ID),
-    location_checked(BETILLA_GIFT_2_LOCATION_ID),
+    not_received(ITEM_ID["hang"]),
+    location_checked(LOCATION_ID["bg2"]),
 )
 
 GRAPPLING_FIST_GIVEN_BY_BETILLA = all_of(
-    in_level(1, 17), location_checked(BETILLA_GIFT_3_LOCATION_ID), not_received(GRAPPLING_FIST_ITEM_ID)
+    in_level(1, 17), location_checked(LOCATION_ID["bg3"]), not_received(ITEM_ID["grappling"])
 )
 GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA = all_of(
-    in_level(1, 16), not_received(GRAPPLING_FIST_ITEM_ID), location_checked(BETILLA_GIFT_3_LOCATION_ID)
+    in_level(1, 16), not_received(ITEM_ID["grappling"]), location_checked(LOCATION_ID["bg3"])
 )
 
 # -----States
@@ -499,23 +490,24 @@ FIREFLY_TEXT_RESTORE = all_of(in_level(5, 4), FIREFLY_GIVEN)
 
 NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
 NO_FIST_IF_NOT_RECEIVED = all_of(not_(in_level(1, 3)))
+
 FORCE_WINDOWS: tuple[ForceWindow, ...] = (
     ForceWindow(  # Force the fist power to be granted to the player
-        TELESCOPIC_FIST_ITEM_ID, any_of(FIST_GIVEN_BY_BETILLA, FIST_TO_GIVE_TO_SKIP_BETILLA), BETILLA_GIFT_1_LOCATION_ID
+        ITEM_ID["fist"], any_of(FIST_GIVEN_BY_BETILLA, FIST_TO_GIVE_TO_SKIP_BETILLA), LOCATION_ID["bg1"]
     ),
     ForceWindow(  # Force the hang power to be granted to the player
-        HANGING_ITEM_ID, any_of(HANG_GIVEN_BY_BETILLA, HANG_TO_GIVE_TO_SKIP_BETILLA), BETILLA_GIFT_2_LOCATION_ID
+        ITEM_ID["hang"], any_of(HANG_GIVEN_BY_BETILLA, HANG_TO_GIVE_TO_SKIP_BETILLA), LOCATION_ID["bg2"]
     ),
     ForceWindow(  # Force the grappling fist power to be granted to the player
-        GRAPPLING_FIST_ITEM_ID,
+        ITEM_ID["grappling"],
         any_of(GRAPPLING_FIST_GIVEN_BY_BETILLA, GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA),
-        BETILLA_GIFT_3_LOCATION_ID,
+        LOCATION_ID["bg3"],
     ),
 )
 GATED_LOCATIONS: tuple[GatedLocation, ...] = (
-    GatedLocation(BETILLA_GIFT_1_LOCATION_ID, TELESCOPIC_FIST_ITEM_ID, FIST_ZONE),
-    GatedLocation(BETILLA_GIFT_2_LOCATION_ID, HANGING_ITEM_ID, HANG_ZONE),
-    GatedLocation(BETILLA_GIFT_3_LOCATION_ID, GRAPPLING_FIST_ITEM_ID, GRAPPLING_ZONE),
+    GatedLocation(LOCATION_ID["bg1"], ITEM_ID["fist"], FIST_ZONE),
+    GatedLocation(LOCATION_ID["bg2"], ITEM_ID["hang"], HANG_ZONE),
+    GatedLocation(LOCATION_ID["bg3"], ITEM_ID["grappling"], GRAPPLING_ZONE),
     # A check si ce sont les bonnes
 )
 REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
@@ -610,14 +602,14 @@ TEXT_PATCHES: tuple[TextPatch, ...] = (
 )
 TRAPS: dict[int, TrapSpec] = {
     10001: TrapSpec(
-        item_id=REVERSED_CONTROL_ITEM_ID,
+        item_id=ITEM_ID["reversed_controls"],
         duration_s=30.0,
         apply=lambda c: [(0x1F43D1, MaskOperation(1, set_mask=0x20))],
         restore=lambda c: [(0x1F43D1, MaskOperation(1, clear_mask=0x20))],
         can_start=lambda c: True,
     ),
     10002: TrapSpec(
-        item_id=FORCED_RUN_ITEM_ID,
+        item_id=ITEM_ID["forced_run"],
         duration_s=5.0,
         apply=lambda c: [(0x1F43D1, MaskOperation(1, set_mask=0x10))],
         restore=lambda c: [(0x1F43D1, MaskOperation(1, clear_mask=0x10))],
