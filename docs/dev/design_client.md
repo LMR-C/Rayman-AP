@@ -75,8 +75,8 @@ if item found: let the game handle it
 
 to remove the potion : set ``0xA6769`` to 0x00
 and replace the text :
-- ``0x12BB21`` : The musician gives rayman
-- ``0x12BB3D`` : a super helicopter power
+- ``0x12BB21`` : The musician gives rayman : ```74 68 65 20 6D 75 73 69 63 69 61 6E 20 67 69 76 65 73 20 72 61 79 6D 61 6E 2F 00```
+- ``0x12BB3D`` : a super helicopter power : ```61 20 73 75 70 65 72 20 68 65 6C 69 63 6F 70 74 65 72 20 70 6F 77 65 72```
 
 to modify :
 - ``0x12BB21`` : "the potion has been lost" : ``74 68 65 20 70 6F 74 69 6F 6E 20 68 61 73 20 62 65 65 6E 20 6C 6F 73 74 00``
@@ -92,8 +92,8 @@ if world id = 5 and level_id = 4, remove the Light Fist's power (read [game_info
 if item found: let the game handle it
 
 replace the text :
-- ``0x12BBBD`` : Joe offers Rayman a firefly
-- ``0x12BBDD`` : to light up the dark
+- ``0x12BBBD`` : Joe offers Rayman a firefly: ```6A 6F 65 20 6F 66 66 65 72 73 20 72 61 79 6D 61 6E 20 61 20 66 69 72 65 66 6C 79```
+- ``0x12BBDD`` : to light up the dark : ```74 6F 20 6F 69 67 68 74 20 75 70 20 74 68 65 20 64 61 72 6B```
 
 to modify :
 - ``0x12BBBD`` : "joe lost the firefly" : ``6A 6F 65 20 6C 6F 73 74 20 74 68 65 20 66 69 72 65 66 6C 79 00``
