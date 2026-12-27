@@ -372,6 +372,8 @@ GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA = all_of(
 
 # -----States
 SEED_GIVEN = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]))
+POTION_GIVEN = all_of(option_on("super_helicopter_potion_as_item"), received(ITEM_ID["super_helicopter_potion"]))
+FIREFLY_GIVEN = all_of(option_on("firefly_as_item"), received(ITEM_ID["firefly"]))
 # --------Zones
 SWAMPS_ZONE = in_level(1, 9)
 FIST_ZONE = any_of(all_of(in_level(1, 2), in_rect(0xC51, 0xC63, 0x117, 0x13A)), in_level(1, 3))
@@ -471,9 +473,31 @@ CHECKPOINTS = any_of(
 
 
 # ------SCENES
-LOST_SEED_SCENE = all_of(SWAMPS_ZONE, not_received(ITEM_ID["magic_seed"]), option_on("magic_seed_as_item"))
-NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
+# Magic seed
+LOST_SEED_SCENE = all_of(
+    SWAMPS_ZONE,
+    not_received(ITEM_ID["magic_seed"]),
+    option_on("magic_seed_as_item")
+)
 SEED_TEXT_RESTORE = all_of(SWAMPS_ZONE, SEED_GIVEN)
+
+# super helicopter potion
+LOST_POTION_SCENE = all_of(
+    in_level(3, 6),
+    not_received(ITEM_ID["super_helicopter_potion"]),
+    # option_on("super_helicopter_potion_as_item")
+)
+POTION_TEXT_RESTORE = all_of(in_level(3,6), POTION_GIVEN)
+
+# firefly
+LOST_FIREFLY_SCENE = all_of(
+    in_level(5, 4),
+    not_received(ITEM_ID["firefly"]),
+    # option_on("firefly_as_item")
+)
+FIREFLY_TEXT_RESTORE = all_of(in_level(5, 4), FIREFLY_GIVEN)
+
+NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
 NO_FIST_IF_NOT_RECEIVED = all_of(not_(in_level(1, 3)))
 FORCE_WINDOWS: tuple[ForceWindow, ...] = (
     ForceWindow(  # Force the fist power to be granted to the player
@@ -503,6 +527,7 @@ REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
 )
 TEXT_PATCHES: tuple[TextPatch, ...] = (
     # MAGIC_SEED
+    # override original text
     TextPatch(
         address=ADDRESS["magic_seed_text1"],
         original=DATA["magic_seed_text1"],
@@ -527,6 +552,60 @@ TEXT_PATCHES: tuple[TextPatch, ...] = (
         original=DATA["magic_seed_text2_replacement"],
         replacement=DATA["magic_seed_text2"],
         active=SEED_TEXT_RESTORE,
+    ),
+    # Super helicopter potion
+    # override original text
+    TextPatch(
+        address=ADDRESS["super_helicopter_potion_text1"],
+        original=DATA["super_helicopter_potion_text1"],
+        replacement=DATA["super_helicopter_potion_text1_replacement"],
+        active=LOST_POTION_SCENE,
+    ),
+    TextPatch(
+        address=ADDRESS["super_helicopter_potion_text2"],
+        original=DATA["super_helicopter_potion_text2"],
+        replacement=DATA["super_helicopter_potion_text2_replacement"],
+        active=LOST_POTION_SCENE,
+    ),
+    # Restore original text if potion received
+    TextPatch(
+        address=ADDRESS["super_helicopter_potion_text1"],
+        original=DATA["super_helicopter_potion_text1_replacement"],
+        replacement=DATA["super_helicopter_potion_text1"],
+        active=POTION_TEXT_RESTORE,
+    ),
+    TextPatch(
+        address=ADDRESS["super_helicopter_potion_text2"],
+        original=DATA["super_helicopter_potion_text2"],
+        replacement=DATA["super_helicopter_potion_text2_replacement"],
+        active=POTION_TEXT_RESTORE,
+    ),
+    # Firefly
+    # override original text
+    TextPatch(
+        address=ADDRESS["firefly_text1"],
+        original=DATA["firefly_text1"],
+        replacement=DATA["firefly_text1_replacement"],
+        active=LOST_FIREFLY_SCENE,
+    ),
+    TextPatch(
+        address=ADDRESS["firefly_text2"],
+        original=DATA["firefly_text2"],
+        replacement=DATA["firefly_text2_replacement"],
+        active=LOST_FIREFLY_SCENE,
+    ),
+    # Restore original text if firefly received
+    TextPatch(
+        address=ADDRESS["firefly_text1"],
+        original=DATA["firefly_text1_replacement"],
+        replacement=DATA["firefly_text1"],
+        active=FIREFLY_TEXT_RESTORE,
+    ),
+    TextPatch(
+        address=ADDRESS["firefly_text2"],
+        original=DATA["firefly_text2"],
+        replacement=DATA["firefly_text2_replacement"],
+        active=FIREFLY_TEXT_RESTORE,
     ),
 )
 TRAPS: dict[int, TrapSpec] = {

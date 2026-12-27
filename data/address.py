@@ -150,6 +150,10 @@ ADDRESS = {
     # texts
     "magic_seed_text1": 0x12BAD1,
     "magic_seed_text2": 0x12BAF9,
+    "super_helicopter_potion_text1": 0x12BB21,
+    "super_helicopter_potion_text2": 0x12BB3D,
+    "firefly_text1": 0x12BBBD,
+    "firefly_text2": 0x12BBDD,
     # Client addresses
     "item_counter": 0x1F9C52,
 }
