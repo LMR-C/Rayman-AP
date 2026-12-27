@@ -147,6 +147,9 @@ ADDRESS = {
     "dd_s2_l1": 0x1FA48D,
     "dd_s3_l1": 0x1FA4B5,
     "dd_s3_l2": 0x1FA4B7,
+    # texts
+    "magic_seed_text1": 0x12BAD1,
+    "magic_seed_text2": 0x12BAF9,
     # Client addresses
     "item_counter": 0x1F9C52,
 }

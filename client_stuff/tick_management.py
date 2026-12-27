@@ -10,16 +10,12 @@ from .ram_map import (
     FORCED_RUN_ITEM_ID,
     GRAPPLING_FIST_ITEM_ID,
     HANGING_ITEM_ID,
-    MAGIC_SEED_ITEM_ID,
-    MAGIC_SEED_TEXT_1_ADDRESS,
-    MAGIC_SEED_TEXT_1_ORIGINAL,
-    MAGIC_SEED_TEXT_1_REPLACEMENT,
-    MAGIC_SEED_TEXT_2_ADDRESS,
-    MAGIC_SEED_TEXT_2_ORIGINAL,
-    MAGIC_SEED_TEXT_2_REPLACEMENT,
     REVERSED_CONTROL_ITEM_ID,
     TELESCOPIC_FIST_ITEM_ID,
 )
+from ..data.item_id import ITEM_ID
+from ..data.address import ADDRESS
+from ..data.data import DATA
 from .ram_operation import MaskOperation, RamOperation, ReplaceIfOperation, SetOperation
 
 PREVIOUS_CONTINUE = 5
@@ -375,7 +371,7 @@ GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA = all_of(
 )
 
 # -----States
-SEED_GIVEN = all_of(option_on("magic_seed_as_item"), received(MAGIC_SEED_ITEM_ID))
+SEED_GIVEN = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]))
 # --------Zones
 SWAMPS_ZONE = in_level(1, 9)
 FIST_ZONE = any_of(all_of(in_level(1, 2), in_rect(0xC51, 0xC63, 0x117, 0x13A)), in_level(1, 3))
@@ -475,8 +471,8 @@ CHECKPOINTS = any_of(
 
 
 # ------SCENES
-LOST_SEED_SCENE = all_of(SWAMPS_ZONE, not_received(MAGIC_SEED_ITEM_ID), option_on("magic_seed_as_item"))
-NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(MAGIC_SEED_ITEM_ID), not_(SWAMPS_ZONE))
+LOST_SEED_SCENE = all_of(SWAMPS_ZONE, not_received(ITEM_ID["magic_seed"]), option_on("magic_seed_as_item"))
+NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
 SEED_TEXT_RESTORE = all_of(SWAMPS_ZONE, SEED_GIVEN)
 NO_FIST_IF_NOT_RECEIVED = all_of(not_(in_level(1, 3)))
 FORCE_WINDOWS: tuple[ForceWindow, ...] = (
@@ -500,36 +496,36 @@ GATED_LOCATIONS: tuple[GatedLocation, ...] = (
 )
 REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
     # MAGIC_SEED
-    RemoveWindow(MAGIC_SEED_ITEM_ID, LOST_SEED_SCENE),  # not received, in 1-9
-    RemoveWindow(MAGIC_SEED_ITEM_ID, NO_SEED_OUTSIDE_SWAMPS),  # received, outside 1-9
+    RemoveWindow(ITEM_ID["magic_seed"], LOST_SEED_SCENE),  # not received, in 1-9
+    RemoveWindow(ITEM_ID["magic_seed"], NO_SEED_OUTSIDE_SWAMPS),  # received, outside 1-9
     # Tarayzan gives the seed back: no forward, and the bit set by the game is not cleared
-    RemoveWindow(MAGIC_SEED_ITEM_ID, SEED_GIVEN, clear_bit=False),
+    RemoveWindow(ITEM_ID["magic_seed"], SEED_GIVEN, clear_bit=False),
 )
 TEXT_PATCHES: tuple[TextPatch, ...] = (
     # MAGIC_SEED
     TextPatch(
-        address=MAGIC_SEED_TEXT_1_ADDRESS,
-        original=MAGIC_SEED_TEXT_1_ORIGINAL,
-        replacement=MAGIC_SEED_TEXT_1_REPLACEMENT,
+        address=ADDRESS["magic_seed_text1"],
+        original=DATA["magic_seed_text1"],
+        replacement=DATA["magic_seed_text1_replacement"],
         active=LOST_SEED_SCENE,
     ),
     TextPatch(
-        address=MAGIC_SEED_TEXT_2_ADDRESS,
-        original=MAGIC_SEED_TEXT_2_ORIGINAL,
-        replacement=MAGIC_SEED_TEXT_2_REPLACEMENT,
+        address=ADDRESS["magic_seed_text2"],
+        original=DATA["magic_seed_text2"],
+        replacement=DATA["magic_seed_text2_replacement"],
         active=LOST_SEED_SCENE,
     ),
     # Seed received: put the original text back if the "lost" text is still in RAM
     TextPatch(
-        address=MAGIC_SEED_TEXT_1_ADDRESS,
-        original=MAGIC_SEED_TEXT_1_REPLACEMENT,
-        replacement=MAGIC_SEED_TEXT_1_ORIGINAL,
+        address=ADDRESS["magic_seed_text1"],
+        original=DATA["magic_seed_text1_replacement"],
+        replacement=DATA["magic_seed_text1"],
         active=SEED_TEXT_RESTORE,
     ),
     TextPatch(
-        address=MAGIC_SEED_TEXT_2_ADDRESS,
-        original=MAGIC_SEED_TEXT_2_REPLACEMENT,
-        replacement=MAGIC_SEED_TEXT_2_ORIGINAL,
+        address=ADDRESS["magic_seed_text2"],
+        original=DATA["magic_seed_text2_replacement"],
+        replacement=DATA["magic_seed_text2"],
         active=SEED_TEXT_RESTORE,
     ),
 )
