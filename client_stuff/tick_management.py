@@ -551,6 +551,7 @@ LOST_FIREFLY_SCENE = all_of(
 FIREFLY_TEXT_RESTORE = all_of(in_level(5, 4), FIREFLY_GIVEN)
 
 NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
+NO_FIREFLY_OUTSIDE_JOES = all_of(option_on("firefly_as_item"), received(ITEM_ID["firefly"]), not_(in_level(5, 4)))
 NO_FIST_IF_NOT_RECEIVED = all_of(not_(in_level(1, 3)))
 
 FORCE_WINDOWS: tuple[ForceWindow, ...] = (
@@ -589,6 +590,10 @@ REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
     RemoveWindow(ITEM_ID["magic_seed"], NO_SEED_OUTSIDE_SWAMPS),  # received, outside 1-9
     # Tarayzan gives the seed back: no forward, and the bit set by the game is not cleared
     RemoveWindow(ITEM_ID["magic_seed"], SEED_GIVEN, clear_bit=False),
+    # Firefly
+    RemoveWindow(ITEM_ID["firefly"], LOST_FIREFLY_SCENE),
+    RemoveWindow(ITEM_ID["firefly"], NO_FIREFLY_OUTSIDE_JOES),
+    RemoveWindow(ITEM_ID["firefly"], FIREFLY_GIVEN, clear_bit=False),
 )
 TEXT_PATCHES: tuple[TextPatch, ...] = (
     # MAGIC_SEED
