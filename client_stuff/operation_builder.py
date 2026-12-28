@@ -147,7 +147,7 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
                 ops,
                 [
                     (ADDRESS["wmi_first_save"]+OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
-                    # (ADDRESS["wmi_al"] + OFFSET["wmi_is_unlocked"], SetOperation(1, DATA["level_unlocked_flag"])),
+                    # (ADDRESS["wmi_al"] + OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
                 ],
             )
         if loc_id == LOCATION_ID["al_f"]:
