@@ -18,6 +18,7 @@ from .client_stuff.save_guard import (
 from .client_stuff.tick_management import TickContext, TickTracker
 from .client_stuff.tick_stats import TickStats
 from .locations import LOCATION_ID_TABLE
+from .data.location_id import LOCATION_ID
 
 logger = logging.getLogger("Client")
 
@@ -51,7 +52,7 @@ class RaymanClient(BizHawkClient):
     async def check_victory(self, ctx: "BizHawkClientContext", loc_bits: dict[int, bool]) -> None:
         from NetUtils import ClientStatus
 
-        if 2003 not in loc_bits and not ctx.finished_game:
+        if LOCATION_ID["dark"] not in loc_bits and not ctx.finished_game:
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
 
     def on_deathlink(self, ctx: "BizHawkClientContext", data: dict[str, Any]) -> None:
