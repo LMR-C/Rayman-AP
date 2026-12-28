@@ -361,6 +361,47 @@ GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA = all_of(
     in_level(1, 16), not_received(ITEM_ID["grappling"]), location_checked(LOCATION_ID["bg3"])
 )
 
+HELICOPTER_GIVEN_BY_BETILLA = all_of(
+    in_level(2, 11),
+    location_checked(LOCATION_ID["bg4"]),
+    not_received(ITEM_ID["helicopter"])
+)
+HELICOPTER_TO_GIVE_TO_SKIP_BETILLA = any_of(
+    # If Mr.Sax has been defeated the screen 2, 9 is the last before betilla
+    all_of(
+        in_level(2, 9),
+        in_rect(0x1EE6, 0x1F19, 0x5, 0x6E),
+        not_received(ITEM_ID["helicopter"]),
+        location_checked(LOCATION_ID["bg4"])
+    ),
+    # if Mr.Sax hasn't been defeated the screen 2, 10 is the last before betilla
+    all_of(
+        in_level(2, 10),
+        in_rect(0x18A7, 0x18D3, 0x453, 0x514),
+        not_received(ITEM_ID["helicopter"]),
+        location_checked(LOCATION_ID["bg4"])
+    )
+)
+
+RUN_GIVEN_BY_BETILLA = all_of(
+    in_level(3, 11),
+    location_checked(LOCATION_ID["bg5"]),
+    not_received(ITEM_ID["run"])
+)
+RUN_TO_GIVE_TO_SKIP_BETILLA = any_of(
+    all_of(
+        in_level(3, 9),
+        in_rect(0x1E49, 0x1E85, 0xD7, 0x190),
+        not_received(ITEM_ID["run"]),
+        location_checked(ITEM_ID["run"])
+    ),
+    all_of(
+        in_level(3, 10),
+        not_received(ITEM_ID["run"]),
+        location_checked(LOCATION_ID["bg5"])
+    )
+)
+
 # -----States
 SEED_GIVEN = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]))
 POTION_GIVEN = all_of(option_on("super_helicopter_potion_as_item"), received(ITEM_ID["super_helicopter_potion"]))
@@ -370,6 +411,27 @@ SWAMPS_ZONE = in_level(1, 9)
 FIST_ZONE = any_of(all_of(in_level(1, 2), in_rect(0xC51, 0xC63, 0x117, 0x13A)), in_level(1, 3))
 HANG_ZONE = any_of(all_of(in_level(1, 7), in_rect(0x2500, 0x2555, 0x15, 0x75)), in_level(1, 8))
 GRAPPLING_ZONE = any_of(in_level(1, 16), in_level(1, 17))
+HELICOPTER_ZONE = any_of(
+    all_of(
+        in_level(2, 9),
+        in_rect(0x1EE6, 0x1F19, 0x5, 0x6E),
+    ),
+    all_of(
+        in_level(2, 10),
+        in_rect(0x18A7, 0x18D3, 0x453, 0x514),
+    ),
+    in_level(2, 11)
+)
+RUN_ZONE = any_of(
+    all_of(
+        in_level(3, 9),
+        in_rect(0x1E49, 0x1E85, 0xD7, 0x190),
+    ),
+    all_of(
+        in_level(3, 10),
+    ),
+    in_level(3,11)
+)
 
 
 # World 1
@@ -476,7 +538,7 @@ SEED_TEXT_RESTORE = all_of(SWAMPS_ZONE, SEED_GIVEN)
 LOST_POTION_SCENE = all_of(
     in_level(3, 6),
     not_received(ITEM_ID["super_helicopter_potion"]),
-    # option_on("super_helicopter_potion_as_item")
+    option_on("super_helicopter_potion_as_item")
 )
 POTION_TEXT_RESTORE = all_of(in_level(3,6), POTION_GIVEN)
 
@@ -484,7 +546,7 @@ POTION_TEXT_RESTORE = all_of(in_level(3,6), POTION_GIVEN)
 LOST_FIREFLY_SCENE = all_of(
     in_level(5, 4),
     not_received(ITEM_ID["firefly"]),
-    # option_on("firefly_as_item")
+    option_on("firefly_as_item")
 )
 FIREFLY_TEXT_RESTORE = all_of(in_level(5, 4), FIREFLY_GIVEN)
 
@@ -503,12 +565,23 @@ FORCE_WINDOWS: tuple[ForceWindow, ...] = (
         any_of(GRAPPLING_FIST_GIVEN_BY_BETILLA, GRAPPLING_FIST_TO_GIVE_TO_SKIP_BETILLA),
         LOCATION_ID["bg3"],
     ),
+    ForceWindow(  # Force the helicopter power to be granted to the player
+        ITEM_ID["helicopter"],
+        any_of(HELICOPTER_GIVEN_BY_BETILLA, HELICOPTER_TO_GIVE_TO_SKIP_BETILLA),
+        LOCATION_ID["bg4"],
+    ),
+    ForceWindow(  # Force the run power to be granted to the player
+        ITEM_ID["run"],
+        any_of(RUN_GIVEN_BY_BETILLA, RUN_TO_GIVE_TO_SKIP_BETILLA),
+        LOCATION_ID["bg5"]
+    ),
 )
 GATED_LOCATIONS: tuple[GatedLocation, ...] = (
     GatedLocation(LOCATION_ID["bg1"], ITEM_ID["fist"], FIST_ZONE),
     GatedLocation(LOCATION_ID["bg2"], ITEM_ID["hang"], HANG_ZONE),
     GatedLocation(LOCATION_ID["bg3"], ITEM_ID["grappling"], GRAPPLING_ZONE),
-    # A check si ce sont les bonnes
+    GatedLocation(LOCATION_ID["bg4"], ITEM_ID["helicopter"], HELICOPTER_ZONE),
+    GatedLocation(LOCATION_ID["bg5"], ITEM_ID["run"], RUN_ZONE),
 )
 REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
     # MAGIC_SEED
