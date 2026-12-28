@@ -192,6 +192,7 @@ class RaymanClient(BizHawkClient):
                 to_remove=plan.to_clear,
                 raw_ops=plan.raw_ops,
                 counter_state=state["items_counter"],
+                location_skip=plan.location_skip,
                 delivered_consumables=delivered_consumables,
                 ram_values={address: state[name] for name, (address, _size) in STATE_READS.items()},
             )

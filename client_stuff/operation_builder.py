@@ -123,7 +123,7 @@ def _add_location_reverse_operations(ops: dict[int, RamOperation], to_reverse: s
         _merge_into(ops, strategy.reverse(item))
 
 
-def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: set[int]) -> None:
+def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: set[int], location_skip: set[int]) -> None:
     """Merge into ``ops`` (in place) the operations setting the flag of every checked location.
 
     Keeps the game in sync with the server: a location checked on the server stays collected
@@ -132,6 +132,7 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
     Args:
         ops: Operations being built, one per address.
         checked_ids: Ids of the locations already checked on the server (``ctx.checked_locations``).
+        location_skip: Ids of the locations to skip during the resync process.
     """
     for loc_id in checked_ids:
         loc = LOCATION_ID_TABLE.get(loc_id)
@@ -251,7 +252,9 @@ def _add_location_resync_operations(ops: dict[int, RamOperation], checked_ids: s
                 ]
             )
 
-        _merge_into(ops, [(loc.address, MaskOperation(size=loc.size.value, set_mask=loc.mask))])
+
+        if loc_id not in location_skip:
+            _merge_into(ops, [(loc.address, MaskOperation(size=loc.size.value, set_mask=loc.mask))])
 
     # Cages on the medallions: a Set (+1 per checked cage), not a Delta, so every tick writes the same value
     for address, cage_ids in MEDALLION_CAGES.items():
@@ -309,6 +312,7 @@ def build_ram_operations(
     to_apply: Collection[int] = frozenset(),
     to_remove: Collection[int] = frozenset(),
     raw_ops: Collection[tuple[int, RamOperation]] = (),
+    location_skip: Collection[int] = frozenset(),
     delivered_consumables: int = 0,
     ram_values: Mapping[int, int] | None = None,
 ) -> dict[int, RamOperation]:
@@ -321,6 +325,7 @@ def build_ram_operations(
         checked_ids: Ids of the locations already checked on the server.
         to_reverse: Ids of the locations whose vanilla item must be reversed.
         raw_ops: Ready-made (address, operation) pairs from the tick plan, not tied to an item or a location.
+        location_skip: Ids of the locations to skip during the resync process.
         delivered_consumables: Number of items whose consumables were already given (see ``_add_item_operations``).
         ram_values: Values already read this tick, by address (``STATE_READS``). Gives the dynamic caps
             (e.g. max HP), see ``_resolve_dynamic_caps``.
@@ -333,7 +338,7 @@ def build_ram_operations(
     _add_counter_operation(ops, items_received, counter_state)
     _add_event_operations(ops, to_apply, to_remove)
     _merge_into(ops, raw_ops)
-    _add_location_resync_operations(ops, checked_ids)
+    _add_location_resync_operations(ops, checked_ids, location_skip)
     _add_location_reverse_operations(ops, to_reverse)
     _resolve_dynamic_caps(ops, ram_values or {})
 

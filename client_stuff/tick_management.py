@@ -7,6 +7,7 @@ from ..data.item_id import ITEM_ID
 from ..data.location_id import LOCATION_ID
 from ..data.address import ADDRESS
 from ..data.offset import OFFSET
+from ..data.masks import MASKS
 from ..data.data import DATA
 from .ram_operation import MaskOperation, RamOperation, ReplaceIfOperation, SetOperation
 
@@ -47,6 +48,7 @@ class TickPlan:
     to_clear: frozenset[int]  # items whose bit is put back to 0
     armed: frozenset[int]  # armed locations, kept for the next tick
     raw_ops: tuple[tuple[int, RamOperation], ...] = ()  # (address, operation), tied to no item or location
+    location_skip: tuple[int] = () # Location to skip during the resync process
     traps: TrapState = TrapState()
 
 
@@ -86,6 +88,20 @@ class GatedLocation:
     item_id: int
     in_zone: Callable[[TickContext], bool]
 
+@dataclass(frozen=True)
+class SkipResyncLocation:
+    """Skip a location during the resync process wich set location already obtained.
+
+    Mainly use to skip the Mr.Stone defeated location. We need this to uncheck this boss
+    as beated to make twilight gulch screen 2 accessible even when Mr.Stone is defeated.
+
+    Attributes:
+        location_id: Location to skip during the resync process
+        active: Condition to skip this location
+    """
+
+    location_id: int
+    active: Callable[[TickContext], bool]
 
 @dataclass(frozen=True)
 class FreeOperation:
@@ -98,7 +114,6 @@ class FreeOperation:
 
     condition: Callable[[TickContext], bool]
     op: Callable[[TickContext], list[tuple[int, RamOperation]]]
-
 
 @dataclass(frozen=True)
 class RemoveWindow:
@@ -182,6 +197,7 @@ def plan_tick(ctx: TickContext, armed: frozenset[int], traps: TrapState = NO_TRA
     global PREVIOUS_CONTINUE  # noqa: PLW0603
 
     forced_on, forward_cut, to_clear, banned, new_armed = set(), set(), set(), set(), set()
+    location_skip = set()
     raw_ops: list[tuple[int, RamOperation]] = []
     queue = traps.queue + tuple(i for i in ctx.received_order[traps.seen :] if i in TRAPS)
     active = traps.active
@@ -192,6 +208,10 @@ def plan_tick(ctx: TickContext, armed: frozenset[int], traps: TrapState = NO_TRA
             forced_on.add(w.item_id)
         elif w.item_id not in ctx.received and w.location_id not in ctx.missing:
             to_clear.add(w.item_id)  # also true with location_id=None
+
+    for skl in SKIP_RESYNC_LOCATION:
+        if skl.active(ctx):
+            location_skip.add(skl.location_id)
 
     for g in GATED_LOCATIONS:  # Betilla, item received
         if g.location_id not in ctx.missing or g.item_id not in ctx.received:
@@ -251,6 +271,7 @@ def plan_tick(ctx: TickContext, armed: frozenset[int], traps: TrapState = NO_TRA
         frozenset(to_clear),
         frozenset(new_armed),
         tuple(raw_ops),
+        frozenset(location_skip),
         traps=TrapState(len(ctx.received_order), queue, active, remaining),
     )
 
@@ -307,9 +328,6 @@ def at_pos_x(x: int) -> Callable[[TickContext], bool]:
 
 def cage_received() -> Callable[[TickContext], bool]:
     return lambda c: sum(item_id == ITEM_ID["cage"] for item_id in c.received)
-
-# def count_received_between(min_id: int, max_id: int) -> Callable[[TickContext], int]:
-#     return lambda c: sum(min_id <= item_id <= max_id for item_id in c.received)
 
 def not_received(item_id: int) -> Callable[[TickContext], bool]:
     return lambda c: item_id not in c.received
@@ -414,6 +432,7 @@ POTION_GIVEN = all_of(option_on("super_helicopter_potion_as_item"), received(ITE
 FIREFLY_GIVEN = all_of(option_on("firefly_as_item"), received(ITEM_ID["firefly"]))
 # --------Zones
 SWAMPS_ZONE = in_level(1, 9)
+TWILIGHT_GULCH_ZONE = all_of(in_level(3, 1))#, in_rect(0xC38, 0xC63, 0x10A, 0x172)),
 FIST_ZONE = any_of(all_of(in_level(1, 2), in_rect(0xC51, 0xC63, 0x117, 0x13A)), in_level(1, 3))
 HANG_ZONE = any_of(all_of(in_level(1, 7), in_rect(0x2500, 0x2555, 0x15, 0x75)), in_level(1, 8))
 GRAPPLING_ZONE = any_of(in_level(1, 16), in_level(1, 17))
@@ -589,6 +608,12 @@ FORCE_WINDOWS: tuple[ForceWindow, ...] = (
         LOCATION_ID["bg5"]
     ),
 )
+SKIP_RESYNC_LOCATION: tuple[SkipResyncLocation, ...] = (
+    SkipResyncLocation(
+        location_id=LOCATION_ID["stone"],
+        active=TWILIGHT_GULCH_ZONE,
+    ),
+)
 GATED_LOCATIONS: tuple[GatedLocation, ...] = (
     GatedLocation(LOCATION_ID["bg1"], ITEM_ID["fist"], FIST_ZONE),
     GatedLocation(LOCATION_ID["bg2"], ITEM_ID["hang"], HANG_ZONE),
@@ -757,6 +782,10 @@ FREE_OPERATIONS: tuple[FreeOperation, ...] = (
     ),
     FreeOperation(  # removed run after trap
         condition=lambda c: 1005 not in c.received, op=lambda c: [(0x1F43D1, MaskOperation(1, clear_mask=0x1))]
+    ),
+    FreeOperation(
+        condition=TWILIGHT_GULCH_ZONE,
+        op=lambda c:[(ADDRESS["boss"], MaskOperation(1, clear_mask=MASKS["stone"]))],
     ),
     FreeOperation( # Goal Reached -> unlock all level to access Mr.Dark
         condition=lambda c: cage_received() == c.slot_data["number_of_requiredCages"],
