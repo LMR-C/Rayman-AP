@@ -6,6 +6,7 @@ from typing import Any
 from ..data.item_id import ITEM_ID
 from ..data.location_id import LOCATION_ID
 from ..data.address import ADDRESS
+from ..data.offset import OFFSET
 from ..data.data import DATA
 from .ram_operation import MaskOperation, RamOperation, ReplaceIfOperation, SetOperation
 
@@ -304,6 +305,11 @@ def at_pos_x(x: int) -> Callable[[TickContext], bool]:
 
     return check
 
+def cage_received() -> Callable[[TickContext], bool]:
+    return lambda c: sum(item_id == ITEM_ID["cage"] for item_id in c.received)
+
+# def count_received_between(min_id: int, max_id: int) -> Callable[[TickContext], int]:
+#     return lambda c: sum(min_id <= item_id <= max_id for item_id in c.received)
 
 def not_received(item_id: int) -> Callable[[TickContext], bool]:
     return lambda c: item_id not in c.received
@@ -752,4 +758,41 @@ FREE_OPERATIONS: tuple[FreeOperation, ...] = (
     FreeOperation(  # removed run after trap
         condition=lambda c: 1005 not in c.received, op=lambda c: [(0x1F43D1, MaskOperation(1, clear_mask=0x1))]
     ),
+    FreeOperation( # Goal Reached -> unlock all level to access Mr.Dark
+        condition=lambda c: cage_received() == c.slot_data["number_of_requiredCages"],
+        op=lambda c:
+            [
+                (ADDRESS["wmi_al"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_sf"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_mn"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_bhills"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_ap"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_bheights"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_sh"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_tg"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_thr"]+OFFSET["wmi_is_unlocked"], MaskOperation(1,clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_sp"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_ep"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_pp"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_smc"]+OFFSET["wmi_is_unlocked"], MaskOperation(1,clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_cp"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_eaj"]+OFFSET["wmi_is_unlocked"], MaskOperation(1,clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_mss"]+OFFSET["wmi_is_unlocked"], MaskOperation(1,clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_dd"]+OFFSET["wmi_is_unlocked"], MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_first_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_second_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_third_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_fourth_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_fifth_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+                (ADDRESS["wmi_sixth_save"] + OFFSET["wmi_is_unlocked"],
+                    MaskOperation(1, clear_mask=DATA["level_unlocked_flag"])),
+            ],
+    )
 )
