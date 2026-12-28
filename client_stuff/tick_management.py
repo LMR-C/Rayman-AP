@@ -551,6 +551,12 @@ LOST_FIREFLY_SCENE = all_of(
 FIREFLY_TEXT_RESTORE = all_of(in_level(5, 4), FIREFLY_GIVEN)
 
 NO_SEED_OUTSIDE_SWAMPS = all_of(option_on("magic_seed_as_item"), received(ITEM_ID["magic_seed"]), not_(SWAMPS_ZONE))
+NO_POTION_OUTSIDE_STONE_PEAKS = all_of(
+    option_on("super_helicopter_potion_as_item"),
+    received(ITEM_ID["super_helicopter_potion"]),
+    not_(in_level(3, 6)),
+    not_(in_level(3, 7)),
+)
 NO_FIREFLY_OUTSIDE_JOES = all_of(option_on("firefly_as_item"), received(ITEM_ID["firefly"]), not_(in_level(5, 4)))
 NO_FIST_IF_NOT_RECEIVED = all_of(not_(in_level(1, 3)))
 
@@ -594,6 +600,10 @@ REMOVE_WINDOWS: tuple[RemoveWindow, ...] = (
     RemoveWindow(ITEM_ID["firefly"], LOST_FIREFLY_SCENE),
     RemoveWindow(ITEM_ID["firefly"], NO_FIREFLY_OUTSIDE_JOES),
     RemoveWindow(ITEM_ID["firefly"], FIREFLY_GIVEN, clear_bit=False),
+    # Super helicopter potion
+    RemoveWindow(ITEM_ID["super_helicopter_potion"], LOST_POTION_SCENE),
+    RemoveWindow(ITEM_ID["super_helicopter_potion"], NO_POTION_OUTSIDE_STONE_PEAKS),
+    RemoveWindow(ITEM_ID["super_helicopter_potion"], POTION_GIVEN, clear_bit=False),
 )
 TEXT_PATCHES: tuple[TextPatch, ...] = (
     # MAGIC_SEED
