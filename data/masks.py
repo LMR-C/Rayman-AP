@@ -17,7 +17,7 @@ MASKS = {
     "moskito2": 0x2,
     "sax": 0x4,
     "stone": 0x8,
-    "viking": 0xA,
+    "viking": 0x10,
     "space": 0x20,
     "skops": 0x40,
     "dark": 0x80,
